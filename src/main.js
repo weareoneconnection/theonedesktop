@@ -15,6 +15,7 @@ const path = require('node:path');
 const { authLinkCode, deepLinkPath, isAllowedOrigin, signInPair, signInStart, startUrl, updateMenuItem } = require('./policy');
 const { createUpdater } = require('./updater');
 const { LocalRuntime } = require('./runtime');
+const { clearOneAIAccess } = require('./oneai-access');
 const { loadRuntimeProvenance } = require('./runtime-provenance');
 const { Settings } = require('./settings');
 const { registerBridge } = require('./bridge');
@@ -349,6 +350,8 @@ app.whenReady().then(async () => {
     resourcesPath: process.resourcesPath,
     desktopVersion: app.getVersion(),
   });
+  // A token left by the last run may belong to an account that has since signed out: the page renews it.
+  clearOneAIAccess(dataDir);
   runtime = new LocalRuntime({ entry, dataDir, log, provenance });
   if (devApiKey) settings.devApiKey = devApiKey;
   preview = createPreview({ getWindow: () => mainWindow, getWorkspaces: () => settings.workspaces, send, log });

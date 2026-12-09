@@ -13,6 +13,7 @@
  */
 
 const { spawn, execFile } = require('node:child_process');
+const { oneAIAccessFile } = require('./oneai-access');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const net = require('node:net');
@@ -145,6 +146,8 @@ class LocalRuntime {
       // The terminal only exists in the runtime while the person has it on. Every command it runs
       // is also written to a file in the app's data folder (owner-only), whatever the page does.
       ...(this.terminalEnabled ? { ONECLAW_TERMINAL_ENABLED: 'true', ONECLAW_TERMINAL_AUDIT_FILE: path.join(this.dataDir, 'terminal-audit.jsonl') } : {}),
+      // OneAI models run on the signed-in TheOne account: a short-lived token the page renews, read per call.
+      ONEAI_ACCESS_FILE: oneAIAccessFile(this.dataDir),
       ...(this.apiKey ? { ANTHROPIC_API_KEY: this.apiKey } : {}),
       // For TheOne's engine on OpenAI models. Not OPENAI_API_KEY: Codex would
       // take that over the ChatGPT login it runs on, and bill the key instead.

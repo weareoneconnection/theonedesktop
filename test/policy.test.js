@@ -658,3 +658,17 @@ test('compactTask does not silently truncate a long analysis report', () => {
   assert.equal(task.steps[0].output.reportChars, 40000);
   assert.equal(task.steps[0].output.reportTruncated, false);
 });
+
+test('TheOne\'s engine runs a OneAI catalogue model with its catalogue entry', () => {
+  const picked = ['/Users/me/code/app'];
+  const base = { objective: 'fix the failing login test', workspacePath: '/Users/me/code/app' };
+  const entry = { id: 'deepseek:deepseek-v3', provider: 'deepseek', selectable: true, routedVia: 'oneai', configured: true, available: true, supportsTools: true, supportsStreaming: true, mappingStatus: 'approved', extra: 'dropped' };
+  const input = policy.buildLocalTaskInput({ ...base, model: 'deepseek:deepseek-v3', availableModels: [{ id: 'other:x' }, entry] }, picked);
+  assert.equal(input.model, 'deepseek:deepseek-v3');
+  assert.deepEqual(input.availableModels, [{ id: 'deepseek:deepseek-v3', provider: 'deepseek', selectable: true, routedVia: 'oneai', configured: true, available: true, supportsTools: true, supportsStreaming: true, mappingStatus: 'approved' }]);
+  // Without an entry the runtime refuses it itself; nothing is invented here.
+  assert.equal('availableModels' in policy.buildLocalTaskInput({ ...base, model: 'deepseek:deepseek-v3' }, picked), false);
+  // Only TheOne's engine, and only a well-formed id.
+  assert.throws(() => policy.buildLocalTaskInput({ ...base, engine: 'claude', model: 'deepseek:deepseek-v3' }, picked), /Unknown model/);
+  assert.throws(() => policy.buildLocalTaskInput({ ...base, model: 'x:../../etc' }, picked), /Unknown model/);
+});
