@@ -174,6 +174,23 @@ function engineAction(availability) {
 const CLAUDE_MODELS = ['claude-sonnet-5', 'claude-opus-5', 'claude-fable-5-1'];
 /** OpenAI models, which only TheOne's own engine runs (the Claude CLI cannot). */
 const OPENAI_MODELS = ['gpt-6-astra', 'gpt-5.6-sol', 'gpt-5.6-terra', 'gpt-5.6-luna'];
+const ONEAI_MODEL = /^[a-z0-9][a-z0-9._-]{0,79}:[a-z0-9][a-z0-9._:/-]{0,159}$/i;
+
+function oneAICatalogueEntry(list, model) {
+  const item = (Array.isArray(list) ? list : []).find((candidate) => candidate && typeof candidate === 'object' && candidate.id === model);
+  if (!item) return null;
+  return {
+    id: model,
+    provider: typeof item.provider === 'string' ? item.provider.slice(0, 80) : null,
+    selectable: item.selectable === true,
+    routedVia: 'oneai',
+    configured: item.configured !== false,
+    available: item.available !== false,
+    supportsTools: item.supportsTools === true,
+    supportsStreaming: item.supportsStreaming === true,
+    mappingStatus: item.mappingStatus === 'approved' ? 'approved' : 'unverified',
+  };
+}
 
 function isOpenAIModel(value) {
   return OPENAI_MODELS.includes(String(value || '').trim());
@@ -224,9 +241,16 @@ function buildLocalTaskInput(body, pickedWorkspaces, taskCopiesRoot) {
   // OpenAI models and never takes one.
   const model = String(value.model || '').trim();
   if (model && engine !== 'codex') {
-    const known = CLAUDE_MODELS.includes(model) || (engine === 'theone' && OPENAI_MODELS.includes(model));
+    // A OneAI catalogue model (provider:model) runs on TheOne's own engine through the
+    // signed-in account (oneai-access.js). It is not a CLI flag, so any well-formed id passes.
+    const oneAI = engine === 'theone' && ONEAI_MODEL.test(model);
+    const known = oneAI || CLAUDE_MODELS.includes(model) || (engine === 'theone' && OPENAI_MODELS.includes(model));
     if (!known) throw new Error(`Unknown model: ${model.slice(0, 40)}`);
     input.model = model;
+    // The runtime runs a OneAI model only with TheOne's catalogue entry for it saying it is
+    // approved and can call tools; keep that one entry, by its known fields only.
+    const entry = oneAI ? oneAICatalogueEntry(value.availableModels, model) : null;
+    if (entry) input.availableModels = [entry];
   }
   // Keep the worktree after the run so a follow-up message in this thread
   // continues in the same copy instead of a fresh checkout. The app always
