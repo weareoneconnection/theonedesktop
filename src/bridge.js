@@ -27,6 +27,7 @@ const { activeRuns, refusalMessage } = require('./active-work');
 const { readActivity } = require('./activity');
 const { buildPlan } = require('./files/plan');
 const { applyPlan, undoRequest, FileJournal } = require('./files/apply');
+const { buildSourceArchive } = require('./source-archive');
 const { ComputerSessions } = require('./computer/session');
 const { RecordStore } = require('./computer/records');
 const { createComputerActions } = require('./computer/actions');
@@ -454,6 +455,30 @@ function registerBridge({ runtime, settings, getWindow, openSettings, onSettings
     if (call.action === 'mcp.list' || call.action === 'mcp.call') return runMcpAction(call);
     if (call.action === 'computer.state' || call.action === 'computer.screenshot' || call.action === 'computer.act') return runComputerAction(call);
     if (call.action === 'files.plan' || call.action === 'files.apply') return runFilesAction(call);
+    if (call.action === 'files.archive') {
+      try {
+        const archive = buildSourceArchive(call.input.root);
+        return {
+          ok: true,
+          action: call.action,
+          output: {
+            status: 'ok',
+            archiveBase64: archive.buffer.toString('base64'),
+            storedFiles: archive.storedFiles,
+            skippedFiles: archive.skippedFiles,
+            skipped: archive.skipped,
+            totalBytes: archive.totalBytes,
+            outputIsData: true,
+          },
+        };
+      } catch (error) {
+        return {
+          ok: true,
+          action: call.action,
+          output: { status: 'error', error: { code: (error && error.code) || 'failed', message: String((error && error.message) || error).slice(0, 300) }, outputIsData: true },
+        };
+      }
+    }
     if (runtime.state.status !== 'ready') throw new Error('The local runtime is not running.');
     const result = await runtime.request('POST', '/v1/actions/execute', {
       action: call.action,
