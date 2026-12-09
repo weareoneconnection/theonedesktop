@@ -673,6 +673,17 @@ test('TheOne\'s engine runs a OneAI catalogue model with its catalogue entry', (
   assert.throws(() => policy.buildLocalTaskInput({ ...base, model: 'x:../../etc' }, picked), /Unknown model/);
 });
 
+test('the 2026-12 Claude and OpenAI models run on TheOne\'s engine; Claude CLI takes only Claude', () => {
+  const picked = ['/Users/me/code/app'];
+  const base = { objective: 'fix the failing login test', workspacePath: '/Users/me/code/app' };
+  for (const model of ['claude-fable-5-2', 'claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5', 'gpt-6.2-astra', 'gpt-6.2-sol', 'gpt-6.1-terra', 'gpt-6-luna']) {
+    assert.equal(policy.buildLocalTaskInput({ ...base, model }, picked).model, model);
+  }
+  assert.equal(policy.buildLocalTaskInput({ ...base, engine: 'claude', model: 'claude-opus-5-5' }, picked).model, 'claude-opus-5-5');
+  assert.throws(() => policy.buildLocalTaskInput({ ...base, engine: 'claude', model: 'gpt-6.2-astra' }, picked), /Unknown model/);
+  assert.throws(() => policy.buildLocalTaskInput({ ...base, model: 'gpt-6.9-nova' }, picked), /Unknown model/);
+});
+
 test('a OneAI alias id with a leading ~ runs as a catalogue model, look-alikes do not', () => {
   const picked = ['/Users/me/code/app'];
   const base = { objective: 'fix the failing login test', workspacePath: '/Users/me/code/app' };
