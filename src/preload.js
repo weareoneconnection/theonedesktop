@@ -43,6 +43,7 @@ if (allowed.includes(window.location.origin)) {
     setTerminalFolder: (folder, on) => ipcRenderer.invoke('desktop:setTerminalFolder', folder, on),
     /** Stop the terminal commands running for a conversation. */
     terminalStop: (sessionId) => ipcRenderer.invoke('desktop:terminalStop', sessionId),
+    setOneAIAccess: (access) => ipcRenderer.invoke('desktop:setOneAIAccess', access),
     /**
      * MCP servers (programs that give TheOne more tools). Adding one, turning it on and choosing
      * its tools are each confirmed in a native dialog; removing and turning off are not.

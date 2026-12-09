@@ -8,6 +8,7 @@
  */
 
 const path = require('node:path');
+const { clearOneAIAccess, validateOneAIAccess, writeOneAIAccess } = require('./oneai-access');
 const { access, readFile } = require('node:fs/promises');
 const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
@@ -461,6 +462,18 @@ function registerBridge({ runtime, settings, getWindow, openSettings, onSettings
     });
     const step = (result && Array.isArray(result.steps) ? result.steps : []).find((item) => item && item.output);
     return { ok: true, action: call.action, output: (step && step.output) || result || null };
+  });
+
+  // OneAI models for local coding on the signed-in account (oneai-access.js). Only a signed-in page may set it,
+  // only toward its own origin; null (sign-out) removes it. The runtime reads it per call: no restart.
+  handleWithEvent('desktop:setOneAIAccess', async (event, access) => {
+    const dataDir = app.getPath('userData');
+    if (access === null) { clearOneAIAccess(dataDir); return { ok: true }; }
+    currentIdentity(event);
+    const checked = validateOneAIAccess(access, event.senderFrame ? event.senderFrame.url : '');
+    if (checked instanceof Error) throw checked;
+    writeOneAIAccess(dataDir, checked);
+    return { ok: true };
   });
 
   // The person pressed stop in a conversation: end the terminal commands running for it. Always

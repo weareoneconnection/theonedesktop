@@ -23,6 +23,7 @@ const KNOWN_CAPABILITIES = Object.freeze([
   'computerReadV1',
   'computerActV1',
   'computerTakeoverV1',
+  'oneaiLocalV1',
 ]);
 const SUPPORTED_CAPABILITIES = Object.freeze([
   'identityIsolationV1',
@@ -34,6 +35,7 @@ const SUPPORTED_CAPABILITIES = Object.freeze([
   'terminalV1',
   'mcpV1',
   'filesV1',
+  'oneaiLocalV1',
 ]);
 
 function bridgeContract(provenance, { signingAvailable = true, computerCapture = false, computerAct = false } = {}) {
