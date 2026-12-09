@@ -174,7 +174,7 @@ function engineAction(availability) {
 const CLAUDE_MODELS = ['claude-sonnet-5', 'claude-opus-5', 'claude-fable-5-1', 'claude-fable-5-2', 'claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'];
 /** OpenAI models, which only TheOne's own engine runs (the Claude CLI cannot). */
 const OPENAI_MODELS = ['gpt-6-astra', 'gpt-5.6-sol', 'gpt-5.6-terra', 'gpt-5.6-luna', 'gpt-6.2-astra', 'gpt-6.2-sol', 'gpt-6.1-terra', 'gpt-6-luna'];
-const ONEAI_MODEL = /^[a-z0-9][a-z0-9._-]{0,79}:[a-z0-9][a-z0-9._:/-]{0,159}$/i;
+const ONEAI_MODEL = /^[a-z0-9][a-z0-9._-]{0,79}:~?[a-z0-9][a-z0-9._:/-]{0,159}$/i;
 
 function oneAICatalogueEntry(list, model) {
   const item = (Array.isArray(list) ? list : []).find((candidate) => candidate && typeof candidate === 'object' && candidate.id === model);

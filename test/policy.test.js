@@ -683,3 +683,15 @@ test('the 2026-12 Claude and OpenAI models run on TheOne\'s engine; Claude CLI t
   assert.throws(() => policy.buildLocalTaskInput({ ...base, engine: 'claude', model: 'gpt-6.2-astra' }, picked), /Unknown model/);
   assert.throws(() => policy.buildLocalTaskInput({ ...base, model: 'gpt-6.9-nova' }, picked), /Unknown model/);
 });
+
+test('a OneAI alias id with a leading ~ runs as a catalogue model, look-alikes do not', () => {
+  const picked = ['/Users/me/code/app'];
+  const base = { objective: 'fix the failing login test', workspacePath: '/Users/me/code/app' };
+  const id = 'openrouter:~deepseek/deepseek-latest';
+  const entry = { id, provider: 'openrouter', selectable: true, routedVia: 'oneai', configured: true, available: true, supportsTools: true, supportsStreaming: true, mappingStatus: 'approved' };
+  const input = policy.buildLocalTaskInput({ ...base, model: id, availableModels: [entry] }, picked);
+  assert.equal(input.model, id);
+  assert.deepEqual(input.availableModels, [entry]);
+  assert.throws(() => policy.buildLocalTaskInput({ ...base, model: 'openrouter:~' }, picked), /Unknown model/);
+  assert.throws(() => policy.buildLocalTaskInput({ ...base, model: '~openrouter:x' }, picked), /Unknown model/);
+});
