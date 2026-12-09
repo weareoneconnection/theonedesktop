@@ -894,6 +894,8 @@ const LOCAL_AGENT_ACTIONS = new Set([
   'computer.state', 'computer.screenshot', 'computer.act',
   // A preview of file operations, and doing an approved one, in an opened folder the person turned file management on for. Rebuilt in filesCall.
   'files.plan', 'files.apply',
+  // A gzip-tar of an opened folder's allowlisted source, for a OneHack security audit. Read-only; rebuilt in archiveCall.
+  'files.archive',
 ]);
 
 /**
@@ -1072,6 +1074,20 @@ function filesCall(action, value, pickedWorkspaces, files) {
   return { action, input: { root, operations, ...(action === 'files.apply' && digest ? { approval: { digest } } : {}) } };
 }
 
+/**
+ * files.archive, rebuilt field by field. A read: it packs the allowlisted source of ONE opened folder so a
+ * OneHack audit the person asked for has code to scan. Gated exactly like the other local reads — the path
+ * must be inside a folder opened in TheOne — and nothing but that resolved root reaches the archiver.
+ */
+function archiveCall(value, pickedWorkspaces) {
+  const input = value.input && typeof value.input === 'object' && !Array.isArray(value.input) ? value.input : {};
+  const target = String(input.workspacePath || input.path || '').trim();
+  if (!target || !path.isAbsolute(target)) throw new Error('Archiving needs the absolute path of an opened folder.');
+  const root = (pickedWorkspaces || []).find((folder) => isInside(folder, target));
+  if (!root) throw new Error('That path is not inside a folder opened in TheOne.');
+  return { action: 'files.archive', input: { root } };
+}
+
 function localAgentCall(body, pickedWorkspaces, terminal, files) {
   const value = body && typeof body === 'object' ? body : {};
   const action = String(value.action || '').trim();
@@ -1080,6 +1096,7 @@ function localAgentCall(body, pickedWorkspaces, terminal, files) {
   if (action === 'mcp.list' || action === 'mcp.call') return mcpCall(action, value);
   if (action === 'computer.state' || action === 'computer.screenshot' || action === 'computer.act') return computerCall(action, value);
   if (action === 'files.plan' || action === 'files.apply') return filesCall(action, value, pickedWorkspaces, files);
+  if (action === 'files.archive') return archiveCall(value, pickedWorkspaces);
   const input = value.input && typeof value.input === 'object' ? value.input : {};
   const isCodeAction = action.startsWith('code.');
   const target = String(isCodeAction ? (input.workspacePath || input.path) : input.path || '').trim();

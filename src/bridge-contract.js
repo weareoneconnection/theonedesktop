@@ -19,6 +19,7 @@ const KNOWN_CAPABILITIES = Object.freeze([
   'terminalV1',
   'mcpV1',
   'filesV1',
+  'sourceArchiveV1',
   // Known, not yet advertised: it is only turned on once a window capture has been verified on a real Mac.
   'computerReadV1',
   'computerActV1',
@@ -35,6 +36,7 @@ const SUPPORTED_CAPABILITIES = Object.freeze([
   'terminalV1',
   'mcpV1',
   'filesV1',
+  'sourceArchiveV1',
   'oneaiLocalV1',
 ]);
 
